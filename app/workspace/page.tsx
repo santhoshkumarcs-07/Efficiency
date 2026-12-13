@@ -1,5 +1,11 @@
 import Workspace from "../workspace";
 import { platformViews } from "../navigation";
+import type { Metadata } from "next";
+export const metadata: Metadata = {
+  title: "Organization Workbench — JANASHARE AI",
+  alternates: { canonical: "/workspace" },
+  robots: { index: false, follow: false },
+};
 export default async function WorkspacePage({
   searchParams,
 }: {

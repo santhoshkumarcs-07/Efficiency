@@ -1015,7 +1015,12 @@ export default function PlatformWorkspace({
                       COST ESTIMATES ARE POLICY INPUTS
                     </span>
                   </div>
-                  <div className="v2-table-wrap">
+                  <div
+                    className="v2-table-wrap"
+                    tabIndex={0}
+                    role="region"
+                    aria-label="Scrollable records table"
+                  >
                     <table className="v2-table">
                       <thead>
                         <tr>
@@ -1165,7 +1170,12 @@ export default function PlatformWorkspace({
           </div>
           <div className="dna-layout">
             <section className="v2-table-panel">
-              <div className="v2-table-wrap">
+              <div
+                className="v2-table-wrap"
+                tabIndex={0}
+                role="region"
+                aria-label="Scrollable records table"
+              >
                 <table className="v2-table">
                   <thead>
                     <tr>
@@ -1766,7 +1776,12 @@ export default function PlatformWorkspace({
                 AUDITABLE RECORDS · NOT A BLOCKCHAIN
               </span>
             </div>
-            <div className="v2-table-wrap">
+            <div
+              className="v2-table-wrap"
+              tabIndex={0}
+              role="region"
+              aria-label="Scrollable records table"
+            >
               <table className="v2-table">
                 <thead>
                   <tr>
@@ -2256,7 +2271,12 @@ function DependencyGraph({
     ),
   );
   return (
-    <div className="dependency-scroll">
+    <div
+      className="dependency-scroll"
+      tabIndex={0}
+      role="region"
+      aria-label="Knowledge dependency graph"
+    >
       <div className="dependency-canvas" style={{ height, width: 920 }}>
         <svg
           viewBox={`0 0 920 ${height}`}
@@ -2727,7 +2747,12 @@ function ReplayAnalysis({ replay }: { replay: Data }) {
   return (
     <div className="replay-analysis">
       <h3>Measured safety and reuse</h3>
-      <div className="v2-table-wrap">
+      <div
+        className="v2-table-wrap"
+        tabIndex={0}
+        role="region"
+        aria-label="Scrollable records table"
+      >
         <table className="v2-table">
           <thead>
             <tr>

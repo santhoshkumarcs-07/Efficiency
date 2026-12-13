@@ -237,7 +237,12 @@ export default function Landing() {
           id="product-preview"
           aria-label="Live public fixture preview"
         >
-          <div className="flow-product">
+          <div
+            className="flow-product"
+            tabIndex={0}
+            role="region"
+            aria-label="Interactive platform preview"
+          >
             <div className="flow-product-titlebar">
               <div className="window-controls" aria-hidden="true">
                 <i />

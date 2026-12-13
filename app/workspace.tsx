@@ -874,7 +874,12 @@ export default function Workspace({
                 </div>
                 <span className="mini-tag">{knowledge.length} atoms</span>
               </div>
-              <div className="data-table">
+              <div
+                className="data-table"
+                tabIndex={0}
+                role="region"
+                aria-label="Scrollable records table"
+              >
                 <table>
                   <thead>
                     <tr>

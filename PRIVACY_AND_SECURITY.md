@@ -40,3 +40,19 @@ V2 includes an in-memory per-workspace request limiter. It limits the local proc
 ## Public website preview
 
 `GET /api/v2/public-summary` is a deliberately minimal public read endpoint. It returns only active, approved, verified, unexpired synthetic public fact identifiers/categories/versions and aggregate fixture counts. It does not return content, private atoms, raw source documents, organization identifiers, citizen context or financial records. The landing page does not download a private workspace bootstrap merely to display a preview.
+# Browser hardening
+
+The frontend sends X-Frame-Options DENY, CSP frame-ancestors none, nosniff,
+strict-origin-when-cross-origin referrer policy and a restricted Permissions Policy.
+Camera and geolocation are disabled. Microphone is restricted to self to preserve
+the optional browser voice-input feature; browsers still require user permission.
+The CSP restricts network requests to the same origin and permits only the two
+Google Fonts hosts needed by the existing CSS. Inline scripts and styles remain
+allowed for the statically rendered Next.js application. This is a baseline policy,
+not a strict nonce-based CSP. Development alone additionally permits eval and local
+WebSockets. Provider calls and credentials remain server-side.
+
+The robots file excludes the API, authenticated workspace and duplicate welcome
+route. The workspace also sends noindex metadata. These indexing directives are
+not access controls; authenticated API checks remain the authorization boundary.
+
