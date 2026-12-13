@@ -98,7 +98,9 @@ def connect(path,timeout=15):
     connection=None
     try:
         connection=LibSQLConnection(libsql.connect(database=target,**kwargs),libsql)
-        connection.execute(f"PRAGMA busy_timeout={int(timeout*1000)}")
+        # Hrana rejects local-only busy_timeout; remote locking is server-managed.
+        if driver=="libsql-local":
+            connection.execute(f"PRAGMA busy_timeout={int(timeout*1000)}")
         return connection
     except (libsql.Error,ValueError,sqlite3.Error) as exc:
         log_failure(exc)
