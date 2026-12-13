@@ -1,5 +1,22 @@
 # Deploy frontend and backend on Vercel
 
+## Live deployment check — 13 December 2026
+
+Frontend: https://janashare-ai.vercel.app. Backend: https://janashare-api.vercel.app.
+Both projects deploy the `codex/janashare-ai-2` branch of `santhoshkumarcs-07/Efficiency`.
+The backend is configured for hosted authentication and remote Turso storage.
+Verified in the live browser: public scheme listing and details, source-linked citizen
+guidance, configuration status, and public synthetic atoms read from remote storage.
+No paid provider call was executed. Authenticated operator workflows and independent
+cross-instance persistence checks still require verification. The deployment-status
+endpoint deliberately does not convert configuration presence into live provider proof.
+
+Cloud fixes: declare runtime dependencies in both Python manifests; exclude the
+backend directory from top-level imports to prevent stdlib `platform` shadowing;
+send `busy_timeout` only to local SQLite, because remote Hrana rejects that pragma.
+Local checks after these changes: 91 backend tests, desktop/mobile restricted-metrics
+regression tests, lint and TypeScript checks passed.
+
 Both application layers can run on Vercel as **two projects from the same repository**. The database is a managed remote libSQL database; a local SQLite file or `/tmp` file is not durable application storage. No cloud project or paid workload was deployed during local verification.
 
 References: [Vercel FastAPI support](https://vercel.com/docs/frameworks/backend/fastapi), [Vercel storage](https://vercel.com/docs/storage), [official Turso Python driver guidance](https://docs.turso.tech/sdk/python/quickstart).

@@ -1,4 +1,16 @@
 import { test, expect } from "@playwright/test";
+test("citizen guidance works when legacy metrics are restricted", async ({ page }) => {
+  await page.route("**/api/metrics", route => route.fulfill({
+    status: 503, contentType: "application/json",
+    body: JSON.stringify({ detail: "Legacy administration is local-only." }),
+  }));
+  await page.goto("/citizen");
+  await page.getByRole("textbox", { name: "Ask a welfare question" }).fill("Scholarships for students");
+  await page.getByRole("button", { name: "Ask question", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Your guidance" })).toBeVisible();
+  await expect(page.getByText("Legacy administration is local-only.", { exact: true })).toHaveCount(0);
+});
+
 test("citizen guidance, eligibility, benchmark, and responsive navigation", async ({
   page,
 }, testInfo) => {

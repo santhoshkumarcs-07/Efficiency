@@ -230,7 +230,12 @@ export default function Workspace({
     setError("");
     try {
       setAnswer(await api("assist", { question, language }));
-      setMetrics(await api("metrics"));
+      // Hosted citizen requests do not have access to legacy operator metrics.
+      // A reporting refresh must never turn successful guidance into an error.
+      if (metrics) {
+        const updatedMetrics = await api("metrics").catch(() => null);
+        if (updatedMetrics) setMetrics(updatedMetrics);
+      }
     } catch (e) {
       setError((e as Error).message);
     } finally {
