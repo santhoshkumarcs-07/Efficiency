@@ -1,5 +1,57 @@
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+test("hosted authentication failure opens the access form instead of reporting an offline server", async ({
+  page,
+}) => {
+  await page.route("**/api/v2/bootstrap", (route) =>
+    route.fulfill({
+      status: 401,
+      contentType: "application/json",
+      body: JSON.stringify({
+        detail: "Invalid or expired workspace credential",
+      }),
+    }),
+  );
+  await page.goto("/workspace");
+  await expect(
+    page.getByRole("heading", {
+      name: "Connect to your organization workspace",
+    }),
+  ).toBeVisible();
+  await expect(
+    page.getByLabel("Workspace access token (not a Prune key)"),
+  ).toBeVisible();
+  await expect(
+    page.getByText("Start the FastAPI service", { exact: false }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole("link", { name: "Open citizen guidance", exact: true }),
+  ).toHaveAttribute("href", "/citizen");
+});
+
+test("service failure offers a retry without misdiagnosing missing authentication", async ({
+  page,
+}) => {
+  await page.route("**/api/v2/bootstrap", (route) =>
+    route.fulfill({
+      status: 503,
+      contentType: "application/json",
+      body: JSON.stringify({
+        detail: "Knowledge storage is temporarily unavailable",
+      }),
+    }),
+  );
+  await page.goto("/workspace");
+  await expect(
+    page.getByRole("heading", {
+      name: "Workspace data is temporarily unavailable",
+    }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Try again", exact: true }),
+  ).toBeVisible();
+});
+
 async function navigate(page: Page, name: string, mobile: boolean) {
   if (mobile)
     await page.getByRole("button", { name: "Toggle navigation" }).click();
@@ -31,9 +83,6 @@ test("hosted workspace credential is forwarded and cleared on reload", async ({
     "Workspace credential required",
   );
   await page
-    .getByText("Connect to a hosted workspace", { exact: true })
-    .click();
-  await page
     .getByLabel("Workspace access token (not a Prune key)", { exact: true })
     .fill("synthetic-workspace-token");
   await page
@@ -59,7 +108,7 @@ test("malformed workspace data fails safely and recovers", async ({ page }) => {
     "incomplete workspace data",
   );
   await expect(
-    page.getByRole("heading", { name: "Your infrastructure is waiting." }),
+    page.getByRole("heading", { name: "Workspace data is temporarily unavailable" }),
   ).toBeVisible();
   await page.unroute("**/api/v2/bootstrap");
   await page.getByRole("button", { name: "Try again", exact: true }).click();

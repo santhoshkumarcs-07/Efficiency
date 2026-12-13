@@ -159,6 +159,15 @@ function save(data: unknown, name: string, csv = false) {
   link.click();
   URL.revokeObjectURL(url);
 }
+class PlatformRequestError extends Error {
+  constructor(
+    message: string,
+    public status: number,
+  ) {
+    super(message);
+  }
+}
+
 export async function platformApi(
   path: string,
   org: string,
@@ -177,11 +186,12 @@ export async function platformApi(
   });
   const data = await response.json().catch(() => ({}));
   if (!response.ok)
-    throw new Error(
+    throw new PlatformRequestError(
       text(
         data.detail,
         `Request failed (${response.status}). Check your API server.`,
       ),
+      response.status,
     );
   return data;
 }
@@ -239,6 +249,7 @@ export default function PlatformWorkspace({
   const [org, setOrg] = useState("org-community");
   const [data, setData] = useState<Bootstrap | null>(null);
   const [error, setError] = useState("");
+  const [accessRequired, setAccessRequired] = useState(false);
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(true);
   const [pending, setPending] = useState("");
@@ -265,6 +276,8 @@ export default function PlatformWorkspace({
         if (sequence !== requestSequence.current) return;
         const next = decodeBootstrap(response, org);
         setData(next);
+        setAccessRequired(false);
+        setError("");
         if (!withEvidence) return;
         const results = await Promise.allSettled([
           platformApi("commons", org),
@@ -282,6 +295,10 @@ export default function PlatformWorkspace({
           setData(null);
           setCommons({});
           setLedger({});
+          setAccessRequired(
+            e instanceof PlatformRequestError &&
+              (e.status === 401 || e.status === 403),
+          );
           setError((e as Error).message);
         }
       } finally {
@@ -369,7 +386,7 @@ export default function PlatformWorkspace({
   const status = () => (
     <span className="v2-status">
       <span className="status-dot" />
-      {data?.organization.mode === "signed_workspace"
+      {accessRequired || data?.organization.mode === "signed_workspace"
         ? "HOSTED WORKBENCH"
         : "LOCAL WORKBENCH"}
       <span className="v2-status-separator">/</span> Synthetic fixtures ·
@@ -433,7 +450,7 @@ export default function PlatformWorkspace({
         {status()}
         {headerActions}
       </div>
-      <details className="source-ingestion">
+      <details className="source-ingestion" open={accessRequired || undefined}>
         <summary>Connect to a hosted workspace</summary>
         <p>
           Use an expiring organization access token issued by your deployment
@@ -517,15 +534,32 @@ export default function PlatformWorkspace({
       ) : !data ? (
         <div className="v2-empty">
           <Network size={30} />
-          <h2>Your infrastructure is waiting.</h2>
+          <h2>
+            {accessRequired
+              ? "Connect to your organization workspace"
+              : "Workspace data is temporarily unavailable"}
+          </h2>
           <p>
-            Start the FastAPI service to load the platform. Your existing
-            citizen workspace remains available.
+            {accessRequired
+              ? "Enter a valid organization access token in the form above. If your token expired or you do not have one, ask your deployment administrator to issue it. Public citizen guidance remains available."
+              : "We could not load workspace data. Please retry, or contact your deployment administrator if the problem continues. Public citizen guidance remains available."}
           </p>
-          <button className="button primary" onClick={() => void load()}>
-            Try again
-            <RefreshCw size={15} />
-          </button>
+          <a className="button secondary" href="/citizen">
+            Open citizen guidance
+          </a>
+          {!accessRequired && (
+            <button
+              className="button primary"
+              onClick={() => {
+                setLoading(true);
+                setError("");
+                void load();
+              }}
+            >
+              Try again
+              <RefreshCw size={15} />
+            </button>
+          )}
         </div>
       ) : null}
 
