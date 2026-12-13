@@ -6,9 +6,17 @@ from __future__ import annotations
 import os
 import sqlite3
 import threading
+import logging
 from collections.abc import Mapping
 from urllib.parse import urlsplit
 _LIBSQL_LOCK=threading.RLock()
+
+def log_failure(exc):
+    message=str(exc)
+    for key in ('TURSO_DATABASE_URL','TURSO_AUTH_TOKEN'):
+        value=os.getenv(key)
+        if value:message=message.replace(value,'[redacted]')
+    logging.getLogger(__name__).error('Database driver failure (%s): %s',type(exc).__name__,message[:500])
 
 class NamedRow(Mapping):
     def __init__(self, columns, values):
@@ -42,6 +50,7 @@ class LibSQLConnection:
     def _call(self,name,*args):
         try:return getattr(self._connection,name)(*args)
         except (self._module.Error, ValueError) as exc:
+            log_failure(exc)
             kind=sqlite3.IntegrityError if any(term in str(exc).lower() for term in ["constraint","tenant mismatch"]) else sqlite3.OperationalError
             raise kind("Database integrity constraint failed" if kind is sqlite3.IntegrityError else "Database operation failed") from None
     def execute(self,sql,parameters=()):return Cursor(self._call("execute",sql,parameters))
@@ -91,7 +100,8 @@ def connect(path,timeout=15):
         connection=LibSQLConnection(libsql.connect(database=target,**kwargs),libsql)
         connection.execute(f"PRAGMA busy_timeout={int(timeout*1000)}")
         return connection
-    except (libsql.Error,ValueError,sqlite3.Error):
+    except (libsql.Error,ValueError,sqlite3.Error) as exc:
+        log_failure(exc)
         if connection is None:_LIBSQL_LOCK.release()
         else:
             try:connection.close()

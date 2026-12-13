@@ -117,7 +117,7 @@ def retrieve(question):
 
 @app.get("/api/health")
 async def health():
-    return {"status":"ok", "mode":"demonstration", "database":"sqlite"}
+    return {"status":"ok", "mode":os.getenv("JANASHARE_MODE","local"), "database":os.getenv("JANASHARE_DATABASE_DRIVER","sqlite"), "database_connectivity":"not_checked"}
 
 @app.get("/api/schemes")
 async def schemes(q: str = "", category: str = ""):
