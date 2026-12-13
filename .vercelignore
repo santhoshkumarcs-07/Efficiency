@@ -1,0 +1,15 @@
+node_modules
+.next
+.next-verification*
+.venv
+artifacts
+test-results
+playwright-report
+.pytest_cache
+**/__pycache__
+**/*.db
+**/*.db-shm
+**/*.db-wal
+.env
+.env.local
+.env.production
